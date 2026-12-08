@@ -17,14 +17,30 @@ def load_cases(path) -> list[dict]:
 
 def score_predictions(cases, predictions, violations) -> dict:
     cover_num = 0
+    should_cover_num = 0
     precision_num = 0
+    give_answer_num = 0
+    guessing_num = 0
+    expect_null_num = 0
     for case in cases:
         expected = case["expected"]
         pred = predictions.get(case["clue"])
+
         if pred is not None:
-            cover_num += 1
-        if expected == pred:
+            give_answer_num += 1
+
+        if expected is None:
+            expect_null_num += 1
+
+        if expected is not None:
+            should_cover_num += 1
+            if pred is not None:
+                cover_num += 1
             
+        if expected == pred:
+            precision_num += 1
+        elif expected is None and pred is not None:
+            guessing_num += 1
             
         
             
