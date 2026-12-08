@@ -6,7 +6,7 @@ from .validator import sanitize_suggestions
 import json
 import time
 
-system_prompt = """
+DEFAULT_SYSTEM_PROMPT = """
 你是一个账单分析专家。
 对于给定的支出记录线索数组clues和允许的分类数组allowed_categories，
 返回一个 JSON 对象，key 依次为 clues 中的每个元素，value 为你推测的分类，
@@ -17,7 +17,7 @@ value 只能从 allowed_categories 里选，不确定或信息不足时填 null�
 
 ALLOWED_CATEGORIES = ("餐饮美食", "交通出行", "医疗健康", "生活服务")
 
-def classify_clues(clues, allowed_categories, *, client=None, timeout=30.0):
+def classify_clues(clues, allowed_categories, *, system_prompt=DEFAULT_SYSTEM_PROMPT, client=None, timeout=30.0):
 
     start = time.perf_counter()
 
