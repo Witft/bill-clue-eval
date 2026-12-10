@@ -25,6 +25,8 @@ def load_cases(path) -> list[dict]:
     case_list = []
     with open(path, "r", encoding="utf-8") as f:
         for line_no, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
             try:
                 case = json.loads(line)
             except json.JSONDecodeError as exc:
@@ -68,14 +70,15 @@ def score_predictions(cases, predictions, violations) -> dict:
                 cover_num += 1
 
         if pred != expected:
-            bad_cases.append(case)
+            bad_cases.append({**case, "predicted": pred})
 
     violation_num = len(violations)
     return {
-        "coverage": cover_num / should_cover_num,
-        "precision": precision_num / give_answer_num,
-        "guessing_rate": guessing_num / expect_null_num,
+        "coverage": cover_num / should_cover_num if should_cover_num else None,
+        "precision": precision_num / give_answer_num if give_answer_num else None,
+        "guessing_rate": guessing_num / expect_null_num if expect_null_num else None,
         "violation_count": violation_num,
+        "bad_cases": bad_cases
     }
 
 
@@ -83,6 +86,8 @@ if __name__ == "__main__":
     cases = load_cases("data/eval_cases.jsonl")
     clues = [case["clue"] for case in cases]
     classify_result = classify_clues(clues, ALLOWED_CATEGORIES)
+    if classify_result.error:
+        print(f"API错误：{classify_result.error}")
     predictions = classify_result.clean_suggestions
     result = score_predictions(cases, predictions, classify_result.violations)
     print(f"分类延迟：{classify_result.latency_ms} 毫秒")
@@ -91,5 +96,5 @@ if __name__ == "__main__":
     print("分类结果：")
     for key, value in predictions.items():
         print(f"{key}: {value}")
-    print("bad case:")
+    print("vilations:")
     print(classify_result.violations)
