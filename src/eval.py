@@ -1,7 +1,25 @@
 import json
 from src.classifier import classify_clues
 
-ALLOWED_CATEGORIES = ("餐饮美食", "交通出行", "医疗健康", "生活服务")
+ALLOWED_CATEGORIES = [
+    "餐饮美食",
+    "日用百货",
+    "交通出行",
+    "服饰装扮",
+    "数码电器",
+    "家居家装",
+    "运动户外",
+    "美容美妆",
+    "文化休闲",
+    "教育培训",
+    "生活服务",
+    "医疗健康",
+    "宠物生活",
+    "酒店旅游",
+    "通信缴费",
+    "生活缴费",
+]
+
 
 def load_cases(path) -> list[dict]:
     case_list = []
@@ -59,12 +77,19 @@ def score_predictions(cases, predictions, violations) -> dict:
         "guessing_rate": guessing_num / expect_null_num,
         "violation_count": violation_num,
     }
-    
+
+
 if __name__ == "__main__":
-    cases = load_cases()
+    cases = load_cases("data/eval_cases.jsonl")
     clues = [case["clue"] for case in cases]
     classify_result = classify_clues(clues, ALLOWED_CATEGORIES)
     predictions = classify_result.clean_suggestions
-    score_
     result = score_predictions(cases, predictions, classify_result.violations)
-    print(score_result)
+    print(f"分类延迟：{classify_result.latency_ms} 毫秒")
+    print("分数：")
+    print(result)
+    print("分类结果：")
+    for key, value in predictions.items():
+        print(f"{key}: {value}")
+    print("bad case:")
+    print(classify_result.violations)
