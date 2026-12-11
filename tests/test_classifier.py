@@ -71,4 +71,3 @@ def test_api_status_error():
     assert "HTTP 500" in classification_result.error
     assert classification_result.raw_text is None
     assert classification_result.violations == []
-    

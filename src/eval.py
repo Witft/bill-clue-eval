@@ -88,6 +88,7 @@ if __name__ == "__main__":
     classify_result = classify_clues(clues, ALLOWED_CATEGORIES)
     if classify_result.error:
         print(f"API错误：{classify_result.error}")
+        raise SystemExit(1)
     predictions = classify_result.clean_suggestions
     result = score_predictions(cases, predictions, classify_result.violations)
     print(f"分类延迟：{classify_result.latency_ms} 毫秒")
