@@ -52,24 +52,28 @@ def score_predictions(cases, predictions, violations) -> dict:
     bad_cases = []
     for case in cases:
         expected = case["expected"]
+        accepted = [expected] if isinstance(expected, str) else expected
         pred = predictions.get(case["clue"])
 
         if pred is not None:
             give_answer_num += 1
-            if expected == pred:
+            if accepted is not None and pred in accepted:
                 precision_num += 1
 
-        if expected is None:
+        if accepted is None:
             expect_null_num += 1
             if pred is not None:
                 guessing_num += 1
 
-        if expected is not None:
+        if accepted is not None:
             should_cover_num += 1
             if pred is not None:
                 cover_num += 1
 
-        if pred != expected:
+        if accepted is None:
+            if pred is not None:
+                bad_cases.append({**case, "predicted": pred})
+        elif pred not in accepted:
             bad_cases.append({**case, "predicted": pred})
 
     violation_num = len(violations)
@@ -93,7 +97,8 @@ if __name__ == "__main__":
     result = score_predictions(cases, predictions, classify_result.violations)
     print(f"分类延迟：{classify_result.latency_ms} 毫秒")
     print("分数：")
-    print(result)
+    for key, value in result.items():
+        print(f"{key}: {value}")
     print("分类结果：")
     for key, value in predictions.items():
         print(f"{key}: {value}")

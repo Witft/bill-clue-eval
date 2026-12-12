@@ -71,7 +71,11 @@ def test_score_predictions(tmp_path):
     assert score["precision"] == 1 / 3
     assert score["guessing_rate"] == 1 / 2
     assert score["violation_count"] == 1
-    assert len(score["bad_cases"]) == 3
+    assert [(c["id"], c["predicted"]) for c in score["bad_cases"]] == [
+        ("2", "交通出行"),
+        ("3", None),
+        ("5", "生活服务"),
+    ]
 
 
 def test_score_no_predictions(tmp_path):
@@ -123,3 +127,32 @@ def test_expect_non_null(tmp_path):
     score = score_predictions(cases, predictions, violations)
 
     assert score["guessing_rate"] is None
+
+
+def test_expect_list(tmp_path):
+    file_path = tmp_path / "sample.jsonl"
+    file_path.write_text(
+        '{"id": "1", "clue": "咖啡", "expected": "餐饮美食"}\n'
+        '{"id": "2", "clue": "水果", "expected": "餐饮美食"}\n'
+        '{"id": "3", "clue": "跑步速干衣", "expected": ["运动户外","服饰装扮"]}\n',
+        encoding="utf-8",
+    )
+    cases = load_cases(file_path)
+    predictions = {"咖啡": "餐饮美食", "水果": "餐饮美食", "跑步速干衣": "运动户外"}
+    predictions2 = {"咖啡": "餐饮美食", "水果": "餐饮美食", "跑步速干衣": "服饰装扮"}
+    predictions3 = {"咖啡": "餐饮美食", "水果": "餐饮美食"}
+    predictions4 = {"咖啡": "餐饮美食", "水果": "餐饮美食", "跑步速干衣": "日用百货"}
+    violations = []
+    score = score_predictions(cases, predictions, violations)
+    score2 = score_predictions(cases, predictions2, violations)
+    score3 = score_predictions(cases, predictions3, violations)
+    score4 = score_predictions(cases, predictions4, violations)
+
+    assert score["precision"] == 1
+    assert score["bad_cases"] == []
+    assert score2["precision"] == 1
+    assert score3["precision"] == 1
+    assert score3["coverage"] == 2/3
+    assert score4["precision"] == 2/3
+    assert score4["coverage"] == 1
+    assert len(score4["bad_cases"]) == 1
