@@ -26,6 +26,9 @@ def sanitize_title(raw_title: str) -> str:
     if not text:
         return _UNNAMED_STR
 
+    if len(text) > 24:
+        return _MASKED_STR
+
     if any(ch.isdigit() for ch in text):
         return _MASKED_STR
 
@@ -81,7 +84,12 @@ def list_reports(report_dir) -> list[dict]:
     base = _resolve_report_dir(report_dir)
     report_list = []
     for path in base.glob("*.html"):
-        parsed_report = load_report(base, path.name)
+        if not path.is_file():
+            continue
+        try:
+            parsed_report = load_report(base, path.name)
+        except ValueError:
+            continue
         included_rows = [r for r in parsed_report.rows if not r.excluded]
         total_fen = sum(r.fen for r in included_rows)
         included_count = len(included_rows)
@@ -98,7 +106,8 @@ def list_reports(report_dir) -> list[dict]:
                 "pending_count": parsed_report.pending_count,
             }
         )
-
+    
+    report_list.sort(key=lambda x: (x["start_date"], x["report_id"]))
     return report_list
 
 
@@ -108,25 +117,24 @@ def get_report_summary(report_dir: Path, report_id: str) -> dict:
     total_fen = sum(r.fen for r in included_rows)
     included_count = len(included_rows)
     excluded_count = len(parsed_report.rows) - included_count
-    category_to_total_fen = defaultdict(int)
-    category_to_count = defaultdict(int)
+    cat_fen = defaultdict(int)
+    cat_count = defaultdict(int)
 
     for row in included_rows:
-        if not row.category:
-            continue
-        category_to_total_fen[row.category] += row.fen
-        category_to_count[row.category] += 1
+        cat_fen[row.category] += row.fen
+        cat_count[row.category] += 1
 
     categories = [
         {
             "category": category,
-            "total_fen": category_to_total_fen[category],
-            "total_yuan": round(category_to_total_fen[category] / 100, 2),
-            "count": category_to_count[category],
-            "ratio": round(category_to_total_fen[category] / total_fen, 4) if total_fen > 0 else 0.0,
+            "total_fen": cat_fen[category],
+            "total_yuan": round(cat_fen[category] / 100, 2),
+            "count": cat_count[category],
+            "ratio": round(cat_fen[category] / total_fen, 4) if total_fen != 0 else 0.0,
         }
-        for category in category_to_total_fen.keys()
+        for category in cat_fen.keys()
     ]
+    categories.sort(key=lambda c: (-c["total_fen"], c["category"]))
     return {
         "report_id": report_id,
         "start_date": parsed_report.start_date,
@@ -141,5 +149,5 @@ def get_report_summary(report_dir: Path, report_id: str) -> dict:
 
 
 def drilldown_category():
-    
+
     return
