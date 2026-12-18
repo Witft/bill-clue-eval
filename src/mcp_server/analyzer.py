@@ -187,7 +187,7 @@ def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
         {
             "day": row.day,
             "amount_fen": row.fen,
-            "amount_yuan": round(row.fen, 2),
+            "amount_yuan": round(row.fen / 100, 2),
             "title": sanitize_title(row.title),
         }
         for row in topn_rows
@@ -201,8 +201,8 @@ def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
         "total_fen": total_fen,
         "total_yuan": round(total_fen / 100, 2),
         "count": count,
-        "mean_yuan": round(statistics.mean(fens), 2),
-        "median_yuan": round(statistics.median(fens), 2),
+        "mean_yuan": round(statistics.mean(fens) / 100, 2),
+        "median_yuan": round(statistics.median(fens) / 100, 2),
         "buckets": buckets,
         "top_transactions": top_transactions,
     }
