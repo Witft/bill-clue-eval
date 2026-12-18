@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 from collections import defaultdict
+import statistics
 from src.mcp_server.html_loader import parse_report_html
 from src.mcp_server.html_loader import ParsedReport
 
@@ -106,7 +107,7 @@ def list_reports(report_dir) -> list[dict]:
                 "pending_count": parsed_report.pending_count,
             }
         )
-    
+
     report_list.sort(key=lambda x: (x["start_date"], x["report_id"]))
     return report_list
 
@@ -148,6 +149,60 @@ def get_report_summary(report_dir: Path, report_id: str) -> dict:
     }
 
 
-def drilldown_category():
+def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
+    if not isinstance(category, str):
+        raise TypeError("type of category must be a str")
 
-    return
+    if type(top_n) is not int:
+        raise TypeError("top_n must be an int")
+
+    if top_n < 1 or top_n > 20:
+        raise ValueError("top_n must be between 1 and 20")
+
+    parsed_report = load_report(report_dir, report_id)
+    included_rows = [row for row in parsed_report.rows if not row.excluded]
+    available_cat = sorted({row.category for row in included_rows})
+    if category not in available_cat:
+        raise ValueError(
+            f"unknown category: {category!r}; available categories are: {available_cat}"
+        )
+
+    cat_rows = [row for row in included_rows if row.category == category]
+    fens = [row.fen for row in cat_rows]
+    total_fen = sum(fens)
+    count = len(fens)
+    buckets = defaultdict(int)
+    for row in cat_rows:
+        if row.fen < 0:
+            buckets["refund_count"] += 1
+        if row.fen >= 0 and row.fen < 5000:
+            buckets["under_50"] += 1
+        elif row.fen >= 5000 and row.fen < 20000:
+            buckets["50_to_200"] += 1
+        elif row.fen > 20000:
+            buckets["200_and_above"] += 1
+
+    topn_rows = sorted(cat_rows, key=lambda r: (-r.fen, r.day, r.ref))[:top_n]
+    top_transactions = [
+        {
+            "day": row.day,
+            "amount_fen": row.fen,
+            "amount_yuan": round(row.fen, 2),
+            "title": sanitize_title(row.title),
+        }
+        for row in topn_rows
+    ]
+
+    return {
+        "report_id": report_id,
+        "start_date": parsed_report.start_date,
+        "end_date": parsed_report.end_date,
+        "category": category,
+        "total_fen": total_fen,
+        "total_yuan": round(total_fen / 100, 2),
+        "count": count,
+        "mean_yuan": round(statistics.mean(fens), 2),
+        "median_yuan": round(statistics.median(fens), 2),
+        "buckets": buckets,
+        "top_transactions": top_transactions,
+    }
