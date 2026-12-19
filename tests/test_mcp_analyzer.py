@@ -1,6 +1,8 @@
 import pytest
+from src.mcp_server import analyzer
 from src.mcp_server.analyzer import drilldown_category
-
+from unittest.mock import patch
+from src.mcp_server.html_loader import TransactionRow, ParsedReport
 
 def test_drilldown_category():
     cat_info = drilldown_category(
@@ -49,3 +51,28 @@ def test_drilldown_category():
             "title": "老乡鸡 快餐套餐",
         }
     ]
+
+def test_drilldown_category_200_boundary():
+    row = TransactionRow(
+        ref="demo",
+        day="2026-12-19",
+        title="汉堡王",
+        category="餐饮美食",
+        fen=20000,
+        excluded=False,
+    )
+
+    report = ParsedReport(
+        report_id="test.html",
+        start_date="2026-12-01",
+        end_date="2026-12-31",
+        rows=(row,),
+        pending_count=0,
+    )
+
+    with patch.object(analyzer, "load_report", return_value=report):
+        res = drilldown_category("./test", "test.html", "餐饮美食")
+
+    assert res["buckets"] == {
+        "200_and_above": 1
+    }
