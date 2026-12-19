@@ -52,13 +52,21 @@ def test_drilldown_category():
         }
     ]
 
-def test_drilldown_category_200_boundary():
+@pytest.mark.parametrize("fen, expected_bucket", [
+    (-1, "refund_count"),
+    (0, "under_50"),
+    (4999, "under_50"),
+    (5000, "50_to_200"),
+    (19999, "50_to_200"),
+    (20000, "200_and_above")
+])
+def test_drilldown_category_200_boundary(fen, expected_bucket):
     row = TransactionRow(
         ref="demo",
         day="2026-12-19",
         title="汉堡王",
         category="餐饮美食",
-        fen=20000,
+        fen=fen,
         excluded=False,
     )
 
@@ -74,5 +82,6 @@ def test_drilldown_category_200_boundary():
         res = drilldown_category("./test", "test.html", "餐饮美食")
 
     assert res["buckets"] == {
-        "200_and_above": 1
+        expected_bucket: 1
     }
+    assert sum(res["buckets"].values()) == res["count"]

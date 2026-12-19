@@ -179,7 +179,7 @@ def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
             buckets["under_50"] += 1
         elif row.fen >= 5000 and row.fen < 20000:
             buckets["50_to_200"] += 1
-        elif row.fen > 20000:
+        elif row.fen >= 20000:
             buckets["200_and_above"] += 1
 
     topn_rows = sorted(cat_rows, key=lambda r: (-r.fen, r.day, r.ref))[:top_n]
