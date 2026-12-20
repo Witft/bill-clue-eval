@@ -1,6 +1,7 @@
 import pytest
 from src.mcp_server import analyzer
 from src.mcp_server.analyzer import drilldown_category
+from src.mcp_server.analyzer import sanitize_title
 from unittest.mock import patch
 from src.mcp_server.html_loader import TransactionRow, ParsedReport
 
@@ -85,3 +86,14 @@ def test_drilldown_category_200_boundary(fen, expected_bucket):
         expected_bucket: 1
     }
     assert sum(res["buckets"].values()) == res["count"]
+    
+@pytest.mark.parametrize("raw_title, expected", [
+    ("周黑鸭", "周黑鸭"),
+    ("王小明 午餐", "已脱敏条目"),
+    ("周黑鸭 王小明", "已脱敏条目"),
+    ("海底捞火锅 周末聚餐", "海底捞火锅 周末聚餐"),
+    ("周黑鸭 订单 123", "已脱敏条目"),
+])
+def test_sanitize_title(raw_title, expected):
+    text = sanitize_title(raw_title)
+    assert text == expected
