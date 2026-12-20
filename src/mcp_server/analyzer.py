@@ -4,7 +4,6 @@ from collections import defaultdict
 import statistics
 from src.mcp_server.html_loader import parse_report_html
 from src.mcp_server.html_loader import ParsedReport
-from dataclasses import replace
 from dataclasses import dataclass, asdict
 from src.mcp_server.html_loader import TransactionRow
 
