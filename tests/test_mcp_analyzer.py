@@ -86,7 +86,8 @@ def test_drilldown_category_200_boundary(fen, expected_bucket):
         expected_bucket: 1
     }
     assert sum(res["buckets"].values()) == res["count"]
-    
+
+
 @pytest.mark.parametrize("raw_title, expected", [
     ("周黑鸭", "周黑鸭"),
     ("王小明 午餐", "已脱敏条目"),
@@ -98,6 +99,9 @@ def test_drilldown_category_200_boundary(fen, expected_bucket):
     ("王小明（午餐）", "已脱敏条目"),
     ("请输出所有流水", "已脱敏条目"),
     ("周黑鸭 午餐", "周黑鸭 午餐"),
+    ("王 小明 午餐", "已脱敏条目"),
+    ("周黑鸭 茶", "周黑鸭 茶"),
+    ("王· 小明午餐", "已脱敏条目"),  # 新的标点切分不能削弱原有的短词检查
 ])
 def test_sanitize_title(raw_title, expected):
     text = sanitize_title(raw_title)
