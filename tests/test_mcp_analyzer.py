@@ -26,30 +26,35 @@ def test_drilldown_category():
             "amount_fen": 21500,
             "amount_yuan": 215.0,
             "title": "海底捞火锅 周末聚餐",
+            "locator": "T0003"
         },
         {
             "day": "2026-11-18",
             "amount_fen": 13000,
             "amount_yuan": 130.0,
             "title": "已脱敏条目",
+            "locator": "T0005"
         },
         {
             "day": "2026-11-14",
             "amount_fen": 4000,
             "amount_yuan": 40.0,
             "title": "已脱敏条目",
+            "locator": "T0007"
         },
         {
             "day": "2026-11-10",
             "amount_fen": 3500,
             "amount_yuan": 35.0,
             "title": "肯德基 工作餐",
+            "locator": "T0009"
         },
         {
             "day": "2026-11-07",
             "amount_fen": 3000,
             "amount_yuan": 30.0,
             "title": "老乡鸡 快餐套餐",
+            "locator": "T0010"
         }
     ]
 

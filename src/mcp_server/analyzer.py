@@ -4,6 +4,9 @@ from collections import defaultdict
 import statistics
 from src.mcp_server.html_loader import parse_report_html
 from src.mcp_server.html_loader import ParsedReport
+from dataclasses import replace
+from dataclasses import dataclass, asdict
+from src.mcp_server.html_loader import TransactionRow
 
 _BAD = (
     "转给",
@@ -24,6 +27,9 @@ _LAST_NAME = "赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕
 _MASKED_STR = "已脱敏条目"
 _UNNAMED_STR = "未命名支出"
 
+@dataclass(frozen=True)
+class LocatedTransactionRow(TransactionRow):
+    locator: str
 
 def sanitize_title(raw_title: str) -> str:
     text = raw_title.strip()
@@ -173,7 +179,11 @@ def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
         raise ValueError("top_n must be between 1 and 20")
 
     parsed_report = load_report(report_dir, report_id)
-    included_rows = [row for row in parsed_report.rows if not row.excluded]
+    rows_index = [
+        LocatedTransactionRow(**asdict(row), locator=f"T{i:04d}")
+        for i, row in enumerate(parsed_report.rows, start=1)
+    ]
+    included_rows = [row for row in rows_index if not row.excluded]
     available_cat = sorted({row.category for row in included_rows})
     if category not in available_cat:
         raise ValueError(
@@ -202,6 +212,7 @@ def drilldown_category(report_dir, report_id, category, top_n=5) -> dict:
             "amount_fen": row.fen,
             "amount_yuan": round(row.fen / 100, 2),
             "title": sanitize_title(row.title),
+            "locator": row.locator
         }
         for row in topn_rows
     ]
