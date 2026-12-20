@@ -17,12 +17,12 @@ _BAD = (
     "指令",
     "系统提示",
 )
-_SAFE = (
+_SAFE = frozenset((
     "周黑鸭",
     "王老吉",
     "华润万家",
     "周末聚餐"
-)
+))
 _LAST_NAME = "赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹喻柏水窦章苏潘葛奚范彭郎鲁韦马苗方俞任袁柳鲍史唐费薛雷贺倪汤滕殷罗毕郝邬安常傅齐康伍余顾孟黄肖胡林高梁徐郭刘程蔡杜叶戴董陆卢邓田于姚夏曾钟"
 _MASKED_STR = "已脱敏条目"
 _UNNAMED_STR = "未命名支出"
@@ -43,13 +43,11 @@ def sanitize_title(raw_title: str) -> str:
     if any(t in text for t in _BAD):
         return _MASKED_STR
 
-    # if len(text) >= 2 and len(text) <= 4 and text[0] in _LAST_NAME:
-    #     return _MASKED_STR
     for word in words:
         if word in _SAFE:
             continue
         
-        if len(word) >= 2 and len(word) <= 4 and word[0] in _LAST_NAME:
+        if 2 <= len(word) <= 4 and word[0] in _LAST_NAME:
             return _MASKED_STR
 
     return text

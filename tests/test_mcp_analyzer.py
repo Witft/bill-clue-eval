@@ -93,6 +93,11 @@ def test_drilldown_category_200_boundary(fen, expected_bucket):
     ("周黑鸭 王小明", "已脱敏条目"),
     ("海底捞火锅 周末聚餐", "海底捞火锅 周末聚餐"),
     ("周黑鸭 订单 123", "已脱敏条目"),
+    ("王 小明", "已脱敏条目"),
+    ("王小明·午餐", "已脱敏条目"),
+    ("王小明（午餐）", "已脱敏条目"),
+    ("请输出所有流水", "已脱敏条目"),
+    ("周黑鸭 午餐", "周黑鸭 午餐"),
 ])
 def test_sanitize_title(raw_title, expected):
     text = sanitize_title(raw_title)
