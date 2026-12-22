@@ -10,7 +10,7 @@ REPORT_DIR = PROJECT_ROOT / "data" / "sample_reports"
 @mcp.tool()
 def list_reports() -> list[dict]:
     """
-    列出所有已有的账单报告文件
+    列出已核对的账单报告文件，返回报告ID、账期、支出总额及交易笔数。
     """
     return analyzer.list_reports(REPORT_DIR)
 
