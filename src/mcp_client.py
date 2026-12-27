@@ -32,13 +32,21 @@ async def main():
                 print(f"工具名称：{tool.name}")
                 print(f"工具描述：{tool.description}")
                 print(f"工具输入结构：{json.dumps(tool.inputSchema)}")
+                print(f"工具输出结构：{json.dumps(tool.outputSchema)}")
 
             try:
-                call_result = await session.call_tool("list_reports")
+                # call_result = await session.call_tool("list_reports")
+                call_result_summary = await session.call_tool(
+                    "get_report_summary",
+                    arguments={"report_id": "2026-10-confirmed.html"},
+                )
             except McpError as e:
                 print(f"McpError: {e.error}")
             else:
-                handle_list_reports_result(call_result)
+                # handle_list_reports_result(call_result)
+                print(f"isError: {call_result_summary.isError}")
+                print(f"content: {call_result_summary.content}")
+                print(f"structuredContent: {call_result_summary.structuredContent}")
 
 
 def handle_list_reports_result(call_result: CallToolResult) -> None:
