@@ -65,7 +65,7 @@ def handle_list_reports_result(call_result: CallToolResult) -> None:
     if len(report_list) == 0:
         print("there is no report in list")
         return
-        
+
     for index, report in enumerate(report_list, start=1):
         print(f"report index {index}: ")
         if not isinstance(report, dict):
@@ -76,11 +76,11 @@ def handle_list_reports_result(call_result: CallToolResult) -> None:
         if missing_keys:
             print(f"missing keys: {missing_keys}")
             continue
-            
-        print(f"report ID: {report["report_id"]}")
-        print(f"start date: {report["start_date"]}")
-        print(f"end date: {report["end_date"]}")
-        print(f"total_yuan: {report["total_yuan"]}")
+
+        print(f"report ID: {report['report_id']}")
+        print(f"start date: {report['start_date']}")
+        print(f"end date: {report['end_date']}")
+        print(f"total_yuan: {report['total_yuan']}")
 
 
 if __name__ == "__main__":
