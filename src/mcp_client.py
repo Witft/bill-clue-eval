@@ -3,7 +3,7 @@ import sys
 import json
 
 from mcp import ClientSession, StdioServerParameters
-from mcp.types import CallToolResult
+from mcp.types import CallToolResult, TextContent
 from mcp.client.stdio import stdio_client
 from mcp.shared.exceptions import McpError
 
@@ -43,12 +43,13 @@ async def main():
 
 def handle_list_reports_result(call_result: CallToolResult) -> None:
     if call_result.isError:
-        if len(call_result.content) == 0:
-            print("call tool failed, but there is no error message")
-            return
-        elif call_result.content[0].type == "text":
-            print(f"call tool failed, error message is {call_result.content[0].text}")
-            return
+        for content in call_result.content:
+            if isinstance(content, TextContent):
+                print(f"call tool failed, error message is {content.text}")
+                return
+        
+        print("call tool failed, but there is no error message")
+        return
 
     if (
         call_result.structuredContent is None
