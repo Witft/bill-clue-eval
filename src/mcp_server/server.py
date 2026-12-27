@@ -1,7 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 from src.mcp_server import analyzer
-from typing import Any
 from src.mcp_server.schemas import ReportSummary
 
 mcp = FastMCP("bill-analysis")
@@ -24,7 +23,7 @@ def get_report_summary(report_id: str) -> ReportSummary:
         report_id (str): 账单文件名，可从list_reports工具的返回中的report_id字段获取到
 
     Returns:
-        dict: 账单报告概览，包含以下字段：
+        ReportSummary: 账单报告概览，包含以下字段：
         - report_id: 报告文件名
         - start_date, end_date: 账期起止日期
         - total_fen, total_yuan: 计入统计的支出总额，分别以分和元为单位
