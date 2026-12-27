@@ -47,7 +47,7 @@ def handle_list_reports_result(call_result: CallToolResult) -> None:
             if isinstance(content, TextContent):
                 print(f"call tool failed, error message is {content.text}")
                 return
-        
+
         print("call tool failed, but there is no error message")
         return
 
