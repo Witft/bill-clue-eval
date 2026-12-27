@@ -44,7 +44,7 @@ async def main():
 def handle_list_reports_result(call_result: CallToolResult) -> None:
     if call_result.isError:
         for content in call_result.content:
-            if isinstance(content, TextContent):
+            if isinstance(content, TextContent) and content.text.strip():
                 print(f"call tool failed, error message is {content.text}")
                 return
 
