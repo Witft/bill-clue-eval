@@ -2,6 +2,7 @@ from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 from src.mcp_server import analyzer
 from typing import Any
+from src.mcp_server.schemas import ReportSummary
 
 mcp = FastMCP("bill-analysis")
 
@@ -16,7 +17,7 @@ def list_reports() -> list[dict]:
     return analyzer.list_reports(REPORT_DIR)
 
 @mcp.tool()
-def get_report_summary(report_id: str) -> dict[str, Any]:
+def get_report_summary(report_id: str) -> ReportSummary:
     """获取某个账单报告文件的概览
 
     Args:
@@ -34,7 +35,8 @@ def get_report_summary(report_id: str) -> dict[str, Any]:
           每项包含 category（分类名称）、total_fen、total_yuan、
           count（交易笔数）、ratio（分类金额占总金额的比例）
     """
-    return analyzer.get_report_summary(REPORT_DIR, report_id)
+    summary = analyzer.get_report_summary(REPORT_DIR, report_id)
+    return ReportSummary.model_validate(summary)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
