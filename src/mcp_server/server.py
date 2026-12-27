@@ -1,6 +1,7 @@
 from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 from src.mcp_server import analyzer
+from typing import Any
 
 mcp = FastMCP("bill-analysis")
 
@@ -15,7 +16,7 @@ def list_reports() -> list[dict]:
     return analyzer.list_reports(REPORT_DIR)
 
 @mcp.tool()
-def get_report_summary(report_id: str) -> dict:
+def get_report_summary(report_id: str) -> dict[str, Any]:
     """获取某个账单报告文件的概览
 
     Args:
