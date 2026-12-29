@@ -2,11 +2,14 @@ from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 from src.mcp_server import analyzer
 from src.mcp_server.schemas import ReportSummary
+from pydantic import ValidationError
+import logging
 
 mcp = FastMCP("bill-analysis")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REPORT_DIR = PROJECT_ROOT / "data" / "sample_reports"
+logger = logging.getLogger(__name__)
 
 @mcp.tool()
 def list_reports() -> list[dict]:
@@ -14,6 +17,7 @@ def list_reports() -> list[dict]:
     列出已核对的账单报告文件，返回报告ID、账期、支出总额及交易笔数。
     """
     return analyzer.list_reports(REPORT_DIR)
+
 
 @mcp.tool()
 def get_report_summary(report_id: str) -> ReportSummary:
@@ -35,7 +39,17 @@ def get_report_summary(report_id: str) -> ReportSummary:
           count（交易笔数）、ratio（分类金额占总金额的比例）
     """
     summary = analyzer.get_report_summary(REPORT_DIR, report_id)
-    return ReportSummary.model_validate(summary)
+    try:
+        return ReportSummary.model_validate(summary)
+    except ValidationError as e:
+        logger.error("tool=get_report_summary")
+        for error in e.errors(include_input=False):
+            logger.error(
+                "账单概览校验失败，字段=%s，类型=%s",
+                error["loc"],
+                error["type"]
+            )
+        raise ValueError("Report summary validation failed") from None
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
