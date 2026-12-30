@@ -53,9 +53,9 @@ def get_report_summary(report_id: str) -> ReportSummary:
 
 @mcp.tool()
 def drilldown_category(
-    report_id: str, 
-    category: str, 
-    top_n: Annotated[int, Field(ge=1, le=20)] = 5
+    report_id: str,
+    category: str,
+    top_n: Annotated[int, Field(strict=True, ge=1, le=20)] = 5
 ) -> dict:
     """
         查询指定账单报告中某个分类的详细统计信息及金额
