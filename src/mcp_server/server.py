@@ -2,8 +2,9 @@ from mcp.server.fastmcp import FastMCP
 from pathlib import Path
 from src.mcp_server import analyzer
 from src.mcp_server.schemas import ReportSummary
-from pydantic import ValidationError
+from pydantic import ValidationError, Field
 import logging
+from typing import Annotated
 
 mcp = FastMCP("bill-analysis")
 
@@ -45,11 +46,46 @@ def get_report_summary(report_id: str) -> ReportSummary:
         logger.error("tool=get_report_summary")
         for error in e.errors(include_input=False):
             logger.error(
-                "账单概览校验失败，字段=%s，类型=%s",
-                error["loc"],
-                error["type"]
+                "账单概览校验失败，字段=%s，类型=%s", error["loc"], error["type"]
             )
         raise ValueError("Report summary validation failed") from None
+
+
+@mcp.tool()
+def drilldown_category(
+    report_id: str, 
+    category: str, 
+    top_n: Annotated[int, Field(ge=1, le=20)] = 5
+) -> dict:
+    """
+        查询指定账单报告中某个分类的详细统计信息及金额
+    最高的前 N 笔脱敏交易明细。
+
+    当需要分析某个分类的消费金额分布、平均金额、
+    中位数或大额交易明细时使用。
+
+    如果仅需要分类的累计金额、交易笔数或金额占比，
+    使用 get_report_summary 即可，无需调用本工具。
+
+    参数：
+    - report_id：从 list_reports 返回结果中的
+      report_id 字段获取。
+    - category：必须使用同一份报告的 get_report_summary
+      返回结果中 categories[].category 的原始值，
+      不得自行构造、缩写或使用近义词替代。
+    - top_n：返回的交易明细数量上限，取值为 1～20
+      的整数，默认 5。
+
+    返回：
+    - 该分类所有已纳入统计交易的总金额、笔数、
+      平均金额、中位数及金额分档统计。
+    - 按金额降序排列的前 N 笔脱敏交易明细。
+
+    注意：
+    top_n 仅限制返回的明细数量，不影响统计范围。
+
+    """
+    return analyzer.drilldown_category(REPORT_DIR, report_id, category, top_n)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
