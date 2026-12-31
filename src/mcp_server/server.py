@@ -4,7 +4,7 @@ from src.mcp_server import analyzer
 from src.mcp_server.schemas import ReportSummary
 from pydantic import ValidationError, Field
 import logging
-from typing import Annotated
+from typing import Annotated, Any
 
 mcp = FastMCP("bill-analysis")
 
@@ -56,7 +56,7 @@ def drilldown_category(
     report_id: str,
     category: str,
     top_n: Annotated[int, Field(strict=True, ge=1, le=20)] = 5
-) -> dict:
+) -> dict[str, Any]:
     """
         查询指定账单报告中某个分类的详细统计信息及金额
     最高的前 N 笔脱敏交易明细。
