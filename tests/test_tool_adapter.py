@@ -20,7 +20,7 @@ def test_to_chat_tool():
             "parameters": {
                 "type": "object",
                 "properties": {},
-                "required": [],
+                "title": "list_reportsArguments",
             },
         },
     }
@@ -33,9 +33,10 @@ def test_to_chat_tool():
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "report_id": {"type": "string", "description": "Report Id"}
+                    "report_id": {"type": "string", "title":"Report Id"}
                 },
                 "required": ["report_id"],
+                "title": "get_report_summaryArguments",
             },
         },
     }
@@ -48,11 +49,12 @@ def test_to_chat_tool():
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "report_id": {"type": "string", "description": "Report Id"},
-                    "category": {"type": "string", "description": "Category"},
-                    "top_n": {"type": "integer", "description": "Top N", "minimum": 1, "maximum": 20, "default": 5},
+                    "report_id": {"type": "string", "title": "Report Id"},
+                    "category": {"type": "string", "title": "Category"},
+                    "top_n": {"type": "integer", "title": "Top N", "minimum": 1, "maximum": 20, "default": 5},
                 },
                 "required": ["report_id", "category"],
+                "title": "drilldown_categoryArguments",
             },
         },
     }
