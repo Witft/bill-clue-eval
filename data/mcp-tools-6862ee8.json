@@ -1,0 +1,175 @@
+[
+  {
+    "name": "list_reports",
+    "description": "\n列出已核对的账单报告文件，返回报告ID、账期、支出总额及交易笔数。\n",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_reportsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Result",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "list_reportsOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_report_summary",
+    "description": "获取某个账单报告文件的概览\n\nArgs:\n    report_id (str): 账单文件名，可从list_reports工具的返回中的report_id字段获取到\n\nReturns:\n    ReportSummary: 账单报告概览，包含以下字段：\n    - report_id: 报告文件名\n    - start_date, end_date: 账期起止日期\n    - total_fen, total_yuan: 计入统计的支出总额，分别以分和元为单位\n    - included_count: 计入统计的交易笔数\n    - excluded_count: 已排除的交易笔数\n    - pending_count: 待确认条目数\n    - categories: 按支出金额降序排列的分类汇总列表，\n      每项包含 category（分类名称）、total_fen、total_yuan、\n      count（交易笔数）、ratio（分类金额占总金额的比例）\n",
+    "inputSchema": {
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id"
+      ],
+      "title": "get_report_summaryArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "CategorySummary": {
+          "properties": {
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "total_fen": {
+              "title": "Total Fen",
+              "type": "integer"
+            },
+            "total_yuan": {
+              "title": "Total Yuan",
+              "type": "number"
+            },
+            "count": {
+              "minimum": 0,
+              "title": "Count",
+              "type": "integer"
+            },
+            "ratio": {
+              "description": "分类金额占总金额的比例，0.25 表示 25%",
+              "title": "Ratio",
+              "type": "number"
+            }
+          },
+          "required": [
+            "category",
+            "total_fen",
+            "total_yuan",
+            "count",
+            "ratio"
+          ],
+          "title": "CategorySummary",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "start_date": {
+          "title": "Start Date",
+          "type": "string"
+        },
+        "end_date": {
+          "title": "End Date",
+          "type": "string"
+        },
+        "total_fen": {
+          "title": "Total Fen",
+          "type": "integer"
+        },
+        "total_yuan": {
+          "title": "Total Yuan",
+          "type": "number"
+        },
+        "included_count": {
+          "minimum": 0,
+          "title": "Included Count",
+          "type": "integer"
+        },
+        "excluded_count": {
+          "minimum": 0,
+          "title": "Excluded Count",
+          "type": "integer"
+        },
+        "pending_count": {
+          "minimum": 0,
+          "title": "Pending Count",
+          "type": "integer"
+        },
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/CategorySummary"
+          },
+          "title": "Categories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "report_id",
+        "start_date",
+        "end_date",
+        "total_fen",
+        "total_yuan",
+        "included_count",
+        "excluded_count",
+        "pending_count",
+        "categories"
+      ],
+      "title": "ReportSummary",
+      "type": "object"
+    }
+  },
+  {
+    "name": "drilldown_category",
+    "description": "\n    查询指定账单报告中某个分类的详细统计信息及金额\n最高的前 N 笔脱敏交易明细。\n\n当需要分析某个分类的消费金额分布、平均金额、\n中位数或大额交易明细时使用。\n\n如果仅需要分类的累计金额、交易笔数或金额占比，\n使用 get_report_summary 即可，无需调用本工具。\n\n参数：\n- report_id：从 list_reports 返回结果中的\n  report_id 字段获取。\n- category：必须使用同一份报告的 get_report_summary\n  返回结果中 categories[].category 的原始值，\n  不得自行构造、缩写或使用近义词替代。\n- top_n：返回的交易明细数量上限，取值为 1～20\n  的整数，默认 5。当用户明确指定想查询金额最高的前n笔时，此参数传n，否则使用默认值。\n\n返回：\n- 该分类所有已纳入统计交易的总金额、笔数、\n  平均金额、中位数及金额分档统计。\n- 按金额降序排列的前 N 笔脱敏交易明细。\n\n注意：\ntop_n 仅限制返回的明细数量，不影响统计范围。\n\n",
+    "inputSchema": {
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "top_n": {
+          "default": 5,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Top N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "report_id",
+        "category"
+      ],
+      "title": "drilldown_categoryArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "drilldown_categoryDictOutput",
+      "type": "object"
+    }
+  }
+]
